@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image Classification | AI Vision</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 20%, #dcd6ff 0%, transparent 35%),
+                radial-gradient(circle at 90% 80%, #c8e7ff 0%, transparent 35%),
+                #f5f6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            color: #202044;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 570px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 25px;
+            padding: 38px;
+            box-shadow: 0 20px 70px rgba(60,50,120,0.13);
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: appear 0.7s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #7257e8, #a18aff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            box-shadow: 0 8px 20px rgba(114,87,232,0.3);
+        }
+
+        .header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #222044;
+            margin-bottom: 10px;
+        }
+
+        .header h1 span {
+            color: #7959e8;
+        }
+
+        .header p {
+            color: #85849f;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .tag {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 7px 15px;
+            border-radius: 30px;
+            background: #f0edff;
+            color: #7657df;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Upload heading */
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 13px;
+            color: #33314f;
+        }
+
+        /* Upload area */
+
+        .upload-area {
+            border: 2px dashed #c9bfff;
+            border-radius: 18px;
+            background: #faf9ff;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #7959e8;
+            background: #f2efff;
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 15px;
+            border-radius: 18px;
+            background: #ece7ff;
+            color: #7959e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 29px;
+        }
+
+        .upload-area h3 {
+            font-size: 15px;
+            color: #363452;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: #9290a8;
+            font-size: 12px;
+        }
+
+        .browse {
+            color: #7959e8;
+            font-weight: 700;
+        }
+
+        #file {
+            display: none;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #7959e8;
+            margin-top: 12px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* Image Preview */
+
+        .preview-container {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 15px;
+            border: 1px solid #e5e1f5;
+            padding: 5px;
+        }
+
+        .preview-label {
+            font-size: 12px;
+            color: #7959e8;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Button */
+
+        .predict-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(100deg, #7257e8, #9877f4);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(114,87,232,0.25);
+            transition: 0.3s;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(114,87,232,0.35);
+        }
+
+        .predict-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result */
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #f4f1ff, #f0f8ff);
+            border: 1px solid #e5dfff;
+            text-align: center;
+            animation: appear 0.6s ease;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 30px;
+            background: #e7e0ff;
+            color: #7657df;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .result h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #272448;
+        }
+
+        .prediction-class {
+            font-size: 25px;
+            font-weight: 800;
+            color: #7959e8;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .confidence-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #77748f;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 9px;
+            border-radius: 20px;
+            background: #dedaf0;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #7257e8, #46b7f5);
+            animation: fillBar 1.2s ease forwards;
+        }
+
+        @keyframes fillBar {
+            to {
+                width: var(--confidence);
+            }
+        }
+
+        .result img {
+            width: 100%;
+            max-width: 350px;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 14px;
+            border: 4px solid white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        /* Error */
+
+        .error {
+            margin-top: 20px;
+            background: #fff0f0;
+            color: #dc4444;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            border: 1px solid #ffd5d5;
+        }
+
+        /* Footer */
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #aaa7bd;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .footer span {
+            color: #7959e8;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+
+        @media(max-width: 600px) {
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .upload-area {
+                padding: 25px 15px;
+            }
+
+            .prediction-class {
+                font-size: 21px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <div class="logo">✦</div>
+
+            <h1>AI <span>Vision</span></h1>
+
+            <p>
+                Smart Image Classification System
+                <br>
+                Discover what's inside your images using Artificial Intelligence.
+            </p>
+
+            <div class="tag">
+                ✨ POWERED BY DEEP LEARNING
+            </div>
+
+        </div>
+
+
+        <!-- Upload Form -->
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+            <div class="section-title">
+                Upload Your Image
+            </div>
+
+            <label for="file" class="upload-area" id="dropArea">
+
+                <div class="upload-icon">↑</div>
+
+                <h3>Drag & Drop Your Image</h3>
+
+                <p>
+                    or <span class="browse">Browse Files</span> from your device
+                </p>
+
+                <p style="margin-top:10px;">
+                    JPG, JPEG, PNG supported
+                </p>
+
+                <div class="file-info" id="fileName">
+                    No image selected
+                </div>
+
+            </label>
+
+            <input
+                type="file"
+                name="file"
+                id="file"
+                accept="image/png,image/jpeg"
+                required
+            >
+
+            <!-- Preview -->
+
+            <div class="preview-container" id="previewContainer">
+
+                <div class="preview-label">
+                    IMAGE PREVIEW
+                </div>
+
+                <img id="imagePreview" src="" alt="Selected image preview">
+
+            </div>
+
+            <button type="submit" class="predict-btn" id="predictBtn">
+                ✨ &nbsp; Predict Image
+            </button>
+
+        </form>
+
+
+        <!-- Error -->
+
+        {% if error %}
+
+            <div class="error">
+                ⚠️ {{ error }}
+            </div>
+
+        {% endif %}
+
+
+        <!-- Prediction Result -->
+
+        {% if predicted_class %}
+
+            <div class="result">
+
+                <div class="result-badge">
+                    ✓ ANALYSIS COMPLETED
+                </div>
+
+                <h2>Prediction Result</h2>
+
+                <div class="prediction-class">
+                    {{ predicted_class }}
+                </div>
+
+                <div class="confidence-text">
+                    <span>Model Confidence</span>
+                    <span>{{ "%.2f"|format(confidence) }}%</span>
+                </div>
+
+                <div class="progress-bg">
+
+                    <div
+                        class="progress-fill"
+                        style="--confidence: {{ confidence }}%;"
+                    ></div>
+
+                </div>
+
+                <img
+                    src="{{ url_for('static', filename='uploads/' + filename) }}"
+                    alt="Classified Image"
+                >
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Footer -->
+
+        <div class="footer">
+
+            Designed for intelligent image recognition
+
+            <br>
+
+            Powered by <span>Machine Learning & TensorFlow</span>
+
+            <br><br>
+
+            © 2027 AI Vision. All Rights Reserved.
+
+        </div>
+
+    </div>
+
+
+    <!-- JavaScript -->
+
+    <script>
+
+        const fileInput = document.getElementById("file");
+        const dropArea = document.getElementById("dropArea");
+        const fileName = document.getElementById("fileName");
+        const previewContainer = document.getElementById("previewContainer");
+        const imagePreview = document.getElementById("imagePreview");
+        const uploadForm = document.getElementById("uploadForm");
+        const predictBtn = document.getElementById("predictBtn");
+
+        function displayFile(file) {
+
+            if (!file) return;
+
+            if (!["image/jpeg", "image/png"].includes(file.type)) {
+                alert("Please select a JPG, JPEG or PNG image.");
+                fileInput.value = "";
+                return;
+            }
+
+            fileName.textContent = "✓ " + file.name;
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                previewContainer.style.display = "block";
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        fileInput.addEventListener("change", function() {
+            displayFile(this.files[0]);
+        });
+
+        // Drag and drop
+
+        ["dragenter", "dragover"].forEach(eventName => {
+
+            dropArea.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                dropArea.classList.add("dragover");
+            });
+
+        });
+
+        ["dragleave", "drop"].forEach(eventName => {
+
+            dropArea.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                dropArea.classList.remove("dragover");
+            });
+
+        });
+
+        dropArea.addEventListener("drop", function(e) {
+
+            const files = e.dataTransfer.files;
+
+            if (files.length > 0) {
+
+                fileInput.files = files;
+                displayFile(files[0]);
+
+            }
+
+        });
+
+        // Loading animation
+
+        uploadForm.addEventListener("submit", function(e) {
+
+            if (!fileInput.files.length) {
+                e.preventDefault();
+                alert("Please select an image first.");
+                return;
+            }
+
+            predictBtn.disabled = true;
+            predictBtn.textContent = "⏳ Analyzing Image...";
+
+        });
+
+    </script>
+
+</body>
+
+</html>
